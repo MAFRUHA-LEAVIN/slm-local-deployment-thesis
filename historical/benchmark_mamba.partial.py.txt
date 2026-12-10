@@ -1,0 +1,294 @@
+import argparse
+import csv
+import gc
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+
+MODEL_NAME = "mistralai/Mamba-Codestral-7B-v0.1"
+
+SEED = 42
+MAX_NEW_TOKENS = 512
+MAX_INPUT_TOKENS = 4096
+
+
+FIELDNAMES = [
+    "timestamp",
+    "model",
+    "inference_method",
+    "prompt_id",
+    "difficulty",
+    "task",
+    "prompt",
+    "response",
+    "status",
+    "client_wall_time_sec",
+    "total_duration_sec",
+    "load_duration_sec",
+    "prompt_eval_duration_sec",
+    "generation_duration_sec",
+    "prompt_tokens",
+    "generated_tokens",
+    "prompt_tokens_per_sec",
+    "generation_tokens_per_sec",
+    "correctness",
+    "notes",
+]
+
+
+def load_prompts():
+    path = Path("prompts.json")
+
+    if not path.exists():
+        raise FileNotFoundError("prompts.json was not found.")
+
+    with path.open("r", encoding="utf-8") as file:
+        prompts = json.load(file)
+
+    if len(prompts) != 6:
+        raise ValueError(
+            f"Expected 6 prompts, found {len(prompts)}."
+        )
+
+    return prompts
+
+
+def cleanup_cuda():
+    gc.collect()
+
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+        torch.cuda.synchronize()
+
+
+def run_prompt(prompt):
+    cleanup_cuda()
+
+    torch.manual_seed(SEED)
+    torch.cuda.manual_seed_all(SEED)
+
+    overall_start = time.perf_counter()
+
+    tokenizer = None
+    model = None
+    inputs = None
+    output = None
+    generated = None
+
+    try:
+        load_start = time.perf_counter()
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            MODEL_NAME
+        )
+
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL_NAME,
+            dtype=torch.bfloat16,
+        ).to("cuda")
+
+        model.eval()
+
+        torch.cuda.synchronize()
+
+        load_time = time.perf_counter() - load_start
+
+        prompt_start = time.perf_counter()
+
+        inputs = tokenizer(
+            prompt["prompt"],
+            return_tensors="pt",
+            truncation=True,
+            max_length=MAX_INPUT_TOKENS,
+        ).to("cuda")
+
+        torch.cuda.synchronize()
+
+        prompt_eval_time = (
+            time.perf_counter() - prompt_start
+        )
+
+        prompt_tokens = inputs["input_ids"].shape[1]
+
+        generation_start = time.perf_counter()
+
+        with torch.inference_mode():
+            output = model.generate(
+                **inputs,
+                max_new_tokens=MAX_NEW_TOKENS,
+                do_sample=False,
+            )
+
+        torch.cuda.synchronize()
+
+        generation_time = (
+            time.perf_counter() - generation_start
+        )
+
+        generated = output[0][prompt_tokens:]
+        generated_tokens = len(generated)
+
+        response = tokenizer.decode(
+            generated,
+            skip_special_tokens=True,
+        )
+
+        total_time = (
+            time.perf_counter() - overall_start
+        )
+
+        if generation_time > 0:
+            generation_tokens_per_sec = (
+                generated_tokens / generation_time
+            )
+        else:
+            generation_tokens_per_sec = ""
+
+        if prompt_eval_time > 0:
+            prompt_tokens_per_sec = (
+                prompt_tokens / prompt_eval_time
+            )
+        else:
+            prompt_tokens_per_sec = ""
+
+        result = {
+            "timestamp": datetime.now().isoformat(),
+            "model": "Mamba-Codestral-7B-v0.1",
+            "inference_method": "Transformers/Mamba2",
+            "prompt_id": prompt["id"],
+            "difficulty": prompt["difficulty"],
+            "task": prompt["task"],
+            "prompt": prompt["prompt"],
+            "response": response,
+            "status": "success",
+            "client_wall_time_sec": round(total_time, 6),
+            "total_duration_sec": round(total_time, 6),
+            "load_duration_sec": round(load_time, 6),
+            "prompt_eval_duration_sec": round(
+                prompt_eval_time, 6
+            ),
+            "generation_duration_sec": round(
+                generation_time, 6
+            ),
+            "prompt_tokens": prompt_tokens,
+            "generated_tokens": generated_tokens,
+            "prompt_tokens_per_sec": (
+                round(prompt_tokens_per_sec, 3)
+                if prompt_tokens_per_sec != ""
+                else ""
+            ),
+            "generation_tokens_per_sec": (
+                round(generation_tokens_per_sec, 3)
+                if generation_tokens_per_sec != ""
+                else ""
+            ),
+            "correctness": "",
+            "notes": (
+                "Transformers Mamba2; optimized fast path "
+                "unavailable, naive implementation used."
+            ),
+        }
+
+    except Exception as exc:
+        total_time = (
+            time.perf_counter() - overall_start
+        )
+
+        result = {
+            "timestamp": datetime.now().isoformat(),
+            "model": "Mamba-Codestral-7B-v0.1",
+            "inference_method": "Transformers/Mamba2",
+            "prompt_id": prompt["id"],
+            "difficulty": prompt["difficulty"],
+            "task": prompt["task"],
+            "prompt": prompt["prompt"],
+            "response": "",
+            "status": "error",
+            "client_wall_time_sec": round(total_time, 6),
+            "total_duration_sec": round(total_time, 6),
+            "load_duration_sec": "",
+            "prompt_eval_duration_sec": "",
+            "generation_duration_sec": "",
+            "prompt_tokens": "",
+            "generated_tokens": "",
+            "prompt_tokens_per_sec": "",
+            "generation_tokens_per_sec": "",
+            "correctness": "",
+            "notes": str(exc),
+        }
+
+    finally:
+        generated = None
+        output = None
+        inputs = None
+        model = None
+        tokenizer = None
+
+        cleanup_cuda()
+
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Run only Q1.",
+    )
+
+    parser.add_argument(
+        "--prompt-id",
+        choices=["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"],
+        help="Run only the selected prompt.",
+    )
+
+    args = parser.parse_args()
+
+    prompts = load_prompts()
+
+    if args.smoke:
+        prompts = prompts[:1]
+        print("SMOKE TEST: Mamba × Q1 only.")
+
+    if args.prompt_id:
+        prompts = [
+            prompt
+            for prompt in prompts
+            if prompt["id"] == args.prompt_id
+        ]
+
+        print(
+            f"SINGLE-PROMPT RUN: "
+            f"Mamba × {args.prompt_id}"
+        )
+
+    timestamp = datetime.now().strftime(
+        "%Y%m%d_%H%M%S"
+    )
+
+    results_dir = (
+        Path("results")
+        / f"mamba_run_{timestamp}"
+    )
+
+    raw_dir = results_dir / "raw"
+
+    results_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    raw_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # HISTORICAL SOURCE DUMP ENDS HERE.
+    # The remaining original lines were not preserved in the chat.
