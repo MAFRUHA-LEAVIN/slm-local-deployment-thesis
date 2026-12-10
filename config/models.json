@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Qwen2.5-Coder-1.5B-Instruct",
+    "backend": "ollama",
+    "group": "new6",
+    "ollama_tag": "qwen2.5-coder:1.5b-instruct-q4_K_M"
+  },
+  {
+    "name": "DeepSeek-Coder-1.3B-Instruct",
+    "backend": "ollama",
+    "group": "new6",
+    "ollama_tag": "deepseek-coder:1.3b-instruct-q4_0"
+  },
+  {
+    "name": "Granite-4.1-3B",
+    "backend": "ollama",
+    "group": "new6",
+    "ollama_tag": "granite4.1:3b-q4_K_M"
+  },
+  {
+    "name": "CodeGemma-2B",
+    "backend": "ollama",
+    "group": "new6",
+    "ollama_tag": "codegemma:2b-code-q4_0"
+  },
+  {
+    "name": "HPC-Coder-v2-1.3B",
+    "backend": "ollama",
+    "group": "new6",
+    "ollama_tag": "hf.co/hpcgroup/hpc-coder-v2-1.3b-Q4_K_S-GGUF:Q4_K_S"
+  },
+  {
+    "name": "Phi-4-mini-instruct",
+    "backend": "ollama",
+    "group": "new6",
+    "ollama_tag": "phi4-mini:3.8b"
+  },
+  {
+    "name": "DeepSeek-Coder-7B-Instruct-v1.5",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/tensorblock/deepseek-coder-7b-instruct-v1.5-GGUF:Q3_K_M"
+  },
+  {
+    "name": "ReasonFlux-Coder-4B",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/Netsnake/ReasonFlux-Coder-4B-Q4_K_M-GGUF:Q4_K_M"
+  },
+  {
+    "name": "CodeQwen1.5-7B-Chat",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "codeqwen:7b"
+  },
+  {
+    "name": "CodeLlama-7B-Instruct",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "codellama:7b-instruct"
+  },
+  {
+    "name": "CodeGemma-1.1-7B-Instruct",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "codegemma:7b-instruct-v1.1-q4_K_M"
+  },
+  {
+    "name": "IQuest-Coder-V1-7B-Instruct",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/TheEpTic/IQuest-Coder-V1-7B-Instruct-GGUF:Q4_K_M"
+  },
+  {
+    "name": "DeepHat-V1-7B",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/mradermacher/DeepHat-V1-7B-GGUF:Q4_K_M"
+  },
+  {
+    "name": "Granite-4.1-8B",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "granite4.1:8b"
+  },
+  {
+    "name": "Replete-Coder-Llama3-8B",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/mradermacher/rombos_Replete-Coder-Llama3-8B-GGUF:Q4_K_M"
+  },
+  {
+    "name": "Seed-Coder-8B-Reasoning",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/mradermacher/Seed-Coder-8B-Reasoning-GGUF:Q4_K_M"
+  },
+  {
+    "name": "CodeGeeX4-All-9B",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "hf.co/zai-org/codegeex4-all-9b-GGUF:Q4_K_M"
+  },
+  {
+    "name": "Yi-Coder-9B",
+    "backend": "ollama",
+    "group": "existing12",
+    "ollama_tag": "yi-coder:9b"
+  },
+  {
+    "name": "Mamba-Codestral-7B-v0.1",
+    "backend": "mamba_transformers",
+    "group": "special",
+    "model_id": "mistralai/Mamba-Codestral-7B-v0.1"
+  },
+  {
+    "name": "Dream-Coder-v0-Instruct-7B",
+    "backend": "dream_transformers",
+    "group": "special",
+    "model_id": "Dream-org/Dream-Coder-v0-Instruct-7B"
+  }
+]
