@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_csv(name):
@@ -26,9 +26,9 @@ def main():
         digest = hashlib.sha256((ROOT / artifact["file"]).read_bytes()).hexdigest()
         require(digest == artifact["sha256"], f"Changed artifact: {artifact['file']}")
 
-    combined = load_csv("model_responses.csv")
-    evaluated = load_csv("evaluation_results.csv")
-    summary = load_csv("model_summary.csv")
+    combined = load_csv("results/model_responses.csv")
+    evaluated = load_csv("results/evaluation_results.csv")
+    summary = load_csv("results/model_summary.csv")
     require(len(combined) == len(evaluated) == 120, "Expected 120 retained responses.")
     key = lambda row: (row["model"], row["prompt_id"])
     before = {key(row): row for row in combined}

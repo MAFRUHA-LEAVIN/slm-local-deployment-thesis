@@ -3,61 +3,61 @@
   "experiment": "Local deployment and evaluation of twenty small language model configurations for Python code generation",
   "preserved_artifacts": [
     {
-      "file": "evaluate_correctness.py",
+      "file": "evaluation/evaluate_correctness.py",
       "sha256": "b375c1c450ab6a9dd5eb88a17b153a7128c1698e42a32ce7d494afb8efe132d7",
       "origin": "Preserved experiment evaluator",
       "modified": false
     },
     {
-      "file": "model_responses.csv",
+      "file": "results/model_responses.csv",
       "sha256": "02a2db3908de5e368bb712a6445b51323c35c8f10085cb80b218f7bcd24ae784",
       "origin": "Preserved final response/result file",
       "modified": false
     },
     {
-      "file": "evaluation_results.csv",
+      "file": "results/evaluation_results.csv",
       "sha256": "75b978a0b9c94aa82ee7f9811ca654f0324af2c8b585259ebbce6771e1a5decc",
       "origin": "Preserved final response/result file",
       "modified": false
     },
     {
-      "file": "model_summary.csv",
+      "file": "results/model_summary.csv",
       "sha256": "aa4dc83ef9a2e5a9ffa9729262e57c11192f51a37f2e166dd44a9841b9d0d482",
       "origin": "Preserved final response/result file",
       "modified": false
     },
     {
-      "file": "04_accuracy_vs_total_time_improved_v2.png",
+      "file": "figures/04_accuracy_vs_total_time_improved_v2.png",
       "sha256": "bdb9178e48c76b8b38cfa532c8bcbef776c311a2dd1030f276ef0e3f5cc9e9b2",
       "origin": "Existing thesis result figure",
       "modified": false
     },
     {
-      "file": "01_test_case_accuracy.png",
+      "file": "figures/01_test_case_accuracy.png",
       "sha256": "4067f32cef9e9264b3842d2472a30bde8a410c93ae97837074b52718126bdae2",
       "origin": "Existing thesis result figure",
       "modified": false
     },
     {
-      "file": "02_average_total_time.png",
+      "file": "figures/02_average_total_time.png",
       "sha256": "5705d53c41931281e83acaef3fa46c3ad5b39cbc3868d42649ce59aec3765ae5",
       "origin": "Existing thesis result figure",
       "modified": false
     },
     {
-      "file": "03_average_generation_speed.png",
+      "file": "figures/03_average_generation_speed.png",
       "sha256": "4910cf38f420c4b75655216b47c271f8aadb9fee5fdbf9bd0970ff8f63f6c887",
       "origin": "Existing thesis result figure",
       "modified": false
     }
   ],
   "packaging_helpers": [
-    "evaluate_saved_responses.py",
-    "verify_results.py"
+    "evaluation/evaluate_saved_responses.py",
+    "evaluation/verify_results.py"
   ],
   "derived_configuration_exports": {
-    "prompts_recorded.json": "Unique task text exported verbatim from model_responses.csv; not claimed to be the original prompts.json.",
-    "model_references_recorded.csv": "Model, inference-method and Ollama-tag fields exported from model_responses.csv; blank native-model tags remain blank. This is not the original models.json."
+    "config/prompts_recorded.json": "Unique task text exported verbatim from model_responses.csv; not claimed to be the original prompts.json.",
+    "results/model_references_recorded.csv": "Model, inference-method and Ollama-tag fields exported from model_responses.csv; blank native-model tags remain blank. This is not the original models.json."
   },
-  "reproduction_status": "The saved outputs, evaluator and figures are included. Original final generation runners, original configuration files and container/environment specifications are not currently included. They may be added later if recovered; they are required for a complete fresh-generation rerun."
+  "reproduction_status": "Saved outputs, evaluator, figures, Ollama runners and partial native runner sources are included. Complete native runners and exact environment files remain unavailable."
 }

@@ -11,9 +11,9 @@ from pathlib import Path
 
 
 def main():
-    root = Path(__file__).resolve().parent
+    root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=root / "model_responses.csv")
+    parser.add_argument("--input", type=Path, default=root / "results/model_responses.csv")
     parser.add_argument("--output", type=Path, default=root / "derived/reevaluated_results.csv")
     args = parser.parse_args()
     source = args.input.resolve()
@@ -23,7 +23,7 @@ def main():
     if destination.exists():
         parser.error(f"Output already exists; choose a new path: {destination}")
 
-    evaluator = runpy.run_path(str(root / "evaluate_correctness.py"))
+    evaluator = runpy.run_path(str(root / "evaluation/evaluate_correctness.py"))
     with source.open(newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream)
         if not {"model", "prompt_id", "response"}.issubset(reader.fieldnames or []):
