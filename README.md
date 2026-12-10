@@ -4,7 +4,7 @@ Materials accompanying Mafruha Nuhary's Tampere University master's thesis, *A P
 
 The study documents twenty deployed model configurations and evaluates their Python code generation on six fixed tasks. Eighteen configurations used Ollama; Mamba-Codestral and Dream-Coder used separate native inference routes.
 
-This initial repository contains the preserved final responses, evaluated results, model summaries, evaluator and result figures. The original final generation runners and environment files are not currently available. They may be added later if recovered; this package supports inspection and re-evaluation of the saved responses, rather than a complete fresh-generation rerun. The earlier local experiment is not included in these final university results.
+This initial repository contains the preserved final responses, evaluated results, model summaries, evaluator and result figures. The original final generation runners and environment files are not currently available. They may be added later if recovered; this package supports inspection and re-evaluation of the saved responses, rather than a complete fresh-generation rerun. The earlier local experiment is not included in these final server results.
 
 ## Recorded results
 
@@ -24,10 +24,10 @@ Test-case accuracy is credited passed cases divided by the specified test-case o
 
 | File | Contents |
 | --- | --- |
-| [university_120_combined.csv](university_120_combined.csv) | Original retained prompts, responses, inference references and timing fields |
-| [university_120_evaluated.csv](university_120_evaluated.csv) | Preserved response classifications, test counts and diagnostic notes |
-| [university_20_model_summary.csv](university_20_model_summary.csv) | Preserved correctness and efficiency summaries |
-| [evaluate_correctness_university.py](evaluate_correctness_university.py) | Original evaluator, unchanged |
+| [model_responses.csv](model_responses.csv) | Original retained prompts, responses, inference references and timing fields |
+| [evaluation_results.csv](evaluation_results.csv) | Preserved response classifications, test counts and diagnostic notes |
+| [model_summary.csv](model_summary.csv) | Preserved correctness and efficiency summaries |
+| [evaluate_correctness.py](evaluate_correctness.py) | Original evaluator, unchanged |
 | [evaluate_saved_responses.py](evaluate_saved_responses.py) | New helper that supplies file paths to the preserved evaluator |
 | [verify_results.py](verify_results.py) | New integrity and arithmetic checks that do not execute model responses |
 | [prompts_recorded.json](prompts_recorded.json) | Six prompts exported verbatim from the saved responses |
@@ -48,12 +48,12 @@ It checks the preserved artifact checksums, the 120 unique model-task pairs, unc
 
 ## Re-evaluate the saved responses
 
-The original evaluator retains its legacy `final-results/university_84_*.csv` default paths. The helper supplies the final 120-response file and a separate output location without editing its tests, extraction rules or scoring logic:
+The original evaluator retains its legacy input and output paths. Use the helper below with the renamed files. The helper supplies the final 120-response file and a separate output location without editing its tests, extraction rules or scoring logic:
 
 ```bash
 python3 evaluate_saved_responses.py \
-  --input university_120_combined.csv \
-  --output derived/university_120_reevaluated.csv
+  --input model_responses.csv \
+  --output derived/reevaluated_results.csv
 ```
 
 This command **executes generated Python code**. Run it in an appropriately isolated environment. The evaluator's `-I` option isolates parts of the Python environment; it is not an operating-system security sandbox. The helper refuses to overwrite an existing output file, and the original recorded CSVs remain separate from any new evaluation.

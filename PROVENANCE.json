@@ -3,25 +3,25 @@
   "experiment": "Local deployment and evaluation of twenty small language model configurations for Python code generation",
   "preserved_artifacts": [
     {
-      "file": "evaluate_correctness_university.py",
+      "file": "evaluate_correctness.py",
       "sha256": "b375c1c450ab6a9dd5eb88a17b153a7128c1698e42a32ce7d494afb8efe132d7",
       "origin": "Preserved experiment evaluator",
       "modified": false
     },
     {
-      "file": "university_120_combined.csv",
+      "file": "model_responses.csv",
       "sha256": "02a2db3908de5e368bb712a6445b51323c35c8f10085cb80b218f7bcd24ae784",
       "origin": "Preserved final response/result file",
       "modified": false
     },
     {
-      "file": "university_120_evaluated.csv",
+      "file": "evaluation_results.csv",
       "sha256": "75b978a0b9c94aa82ee7f9811ca654f0324af2c8b585259ebbce6771e1a5decc",
       "origin": "Preserved final response/result file",
       "modified": false
     },
     {
-      "file": "university_20_model_summary.csv",
+      "file": "model_summary.csv",
       "sha256": "aa4dc83ef9a2e5a9ffa9729262e57c11192f51a37f2e166dd44a9841b9d0d482",
       "origin": "Preserved final response/result file",
       "modified": false
@@ -56,8 +56,8 @@
     "verify_results.py"
   ],
   "derived_configuration_exports": {
-    "prompts_recorded.json": "Unique task text exported verbatim from university_120_combined.csv; not claimed to be the original prompts.json.",
-    "model_references_recorded.csv": "Model, inference-method and Ollama-tag fields exported from university_120_combined.csv; blank native-model tags remain blank. This is not the original models.json."
+    "prompts_recorded.json": "Unique task text exported verbatim from model_responses.csv; not claimed to be the original prompts.json.",
+    "model_references_recorded.csv": "Model, inference-method and Ollama-tag fields exported from model_responses.csv; blank native-model tags remain blank. This is not the original models.json."
   },
-  "reproduction_status": "The saved outputs, evaluator and figures are included. Original final generation runners, original configuration files and container/environment specifications are still to be collected for a complete fresh-generation rerun."
+  "reproduction_status": "The saved outputs, evaluator and figures are included. Original final generation runners, original configuration files and container/environment specifications are not currently included. They may be added later if recovered; they are required for a complete fresh-generation rerun."
 }

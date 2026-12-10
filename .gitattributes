@@ -1,2 +1,2 @@
 *.csv -text
-evaluate_correctness_university.py -text
+evaluate_correctness.py -text
