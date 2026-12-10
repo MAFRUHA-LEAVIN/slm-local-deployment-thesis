@@ -1,0 +1,21 @@
+model,inference_method,ollama_tag
+CodeGeeX4-All-9B,Ollama,hf.co/zai-org/codegeex4-all-9b-GGUF:Q4_K_M
+CodeGemma-1.1-7B-Instruct,Ollama,codegemma:7b-instruct-v1.1-q4_K_M
+CodeGemma-2B,Ollama,codegemma:2b-code-q4_0
+CodeLlama-7B-Instruct,Ollama,codellama:7b-instruct
+CodeQwen1.5-7B-Chat,Ollama,codeqwen:7b
+DeepHat-V1-7B,Ollama,hf.co/mradermacher/DeepHat-V1-7B-GGUF:Q4_K_M
+DeepSeek-Coder-1.3B-Instruct,Ollama,deepseek-coder:1.3b-instruct-q4_0
+DeepSeek-Coder-7B-Instruct-v1.5,Ollama,hf.co/tensorblock/deepseek-coder-7b-instruct-v1.5-GGUF:Q3_K_M
+Dream-Coder-v0-Instruct-7B,Transformers/native diffusion_generate,
+Granite-4.1-3B,Ollama,granite4.1:3b-q4_K_M
+Granite-4.1-8B,Ollama,granite4.1:8b
+HPC-Coder-v2-1.3B,Ollama,hf.co/hpcgroup/hpc-coder-v2-1.3b-Q4_K_S-GGUF:Q4_K_S
+IQuest-Coder-V1-7B-Instruct,Ollama,hf.co/TheEpTic/IQuest-Coder-V1-7B-Instruct-GGUF:Q4_K_M
+Mamba-Codestral-7B-v0.1,Transformers/Mamba2,
+Phi-4-mini-instruct,Ollama,phi4-mini:3.8b
+Qwen2.5-Coder-1.5B-Instruct,Ollama,qwen2.5-coder:1.5b-instruct-q4_K_M
+ReasonFlux-Coder-4B,Ollama,hf.co/Netsnake/ReasonFlux-Coder-4B-Q4_K_M-GGUF:Q4_K_M
+Replete-Coder-Llama3-8B,Ollama,hf.co/mradermacher/rombos_Replete-Coder-Llama3-8B-GGUF:Q4_K_M
+Seed-Coder-8B-Reasoning,Ollama,hf.co/mradermacher/Seed-Coder-8B-Reasoning-GGUF:Q4_K_M
+Yi-Coder-9B,Ollama,yi-coder:9b
