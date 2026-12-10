@@ -1,0 +1,38 @@
+[
+  {
+    "id": "Q1",
+    "difficulty": "Easy",
+    "task": "Largest number",
+    "prompt": "Write a Python function named largest_number(numbers) that takes a list of integers and returns the largest integer. Return only Python code."
+  },
+  {
+    "id": "Q2",
+    "difficulty": "Easy",
+    "task": "Even numbers",
+    "prompt": "Write a Python function named even_numbers(numbers) that takes a list of integers and returns a new list containing only the even integers in their original order. Return only Python code."
+  },
+  {
+    "id": "Q3",
+    "difficulty": "Medium",
+    "task": "Palindrome",
+    "prompt": "Write a Python function named is_palindrome(text) that returns True if the given string is a palindrome and False otherwise. The comparison should be case-sensitive. Return only Python code."
+  },
+  {
+    "id": "Q4",
+    "difficulty": "Medium",
+    "task": "Remove duplicates",
+    "prompt": "Write a Python function named remove_duplicates(items) that removes duplicate values from a list while preserving the original order. Return only Python code."
+  },
+  {
+    "id": "Q5",
+    "difficulty": "Medium-Hard",
+    "task": "Factorial",
+    "prompt": "Write a Python function named factorial(n) that returns the factorial of a non-negative integer n. For a negative value, raise ValueError. Return only Python code."
+  },
+  {
+    "id": "Q6",
+    "difficulty": "Hard",
+    "task": "Second largest unique number",
+    "prompt": "Write a Python function named second_largest(numbers) that returns the second-largest unique integer in a list. If fewer than two unique integers exist, return None. Return only Python code."
+  }
+]
