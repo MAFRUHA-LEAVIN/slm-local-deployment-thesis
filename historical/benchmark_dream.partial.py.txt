@@ -1,0 +1,306 @@
+import argparse
+import csv
+import gc
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+import torch
+from transformers import AutoModel, AutoTokenizer
+
+
+MODEL_NAME = "Dream-org/Dream-Coder-v0-Instruct-7B"
+
+SEED = 42
+MAX_NEW_TOKENS = 512
+STEPS = 512
+
+TEMPERATURE = 0.1
+TOP_P = 0.95
+ALG = "entropy"
+ALG_TEMP = 0.0
+
+
+FIELDNAMES = [
+    "timestamp",
+    "model",
+    "inference_method",
+    "prompt_id",
+    "difficulty",
+    "task",
+    "prompt",
+    "response",
+    "status",
+    "client_wall_time_sec",
+    "total_duration_sec",
+    "load_duration_sec",
+    "prompt_eval_duration_sec",
+    "generation_duration_sec",
+    "prompt_tokens",
+    "generated_tokens",
+    "prompt_tokens_per_sec",
+    "generation_tokens_per_sec",
+    "correctness",
+    "notes",
+]
+
+
+def load_prompts():
+    path = Path("prompts.json")
+
+    if not path.exists():
+        raise FileNotFoundError("prompts.json was not found.")
+
+    with path.open("r", encoding="utf-8") as file:
+        prompts = json.load(file)
+
+    if len(prompts) != 6:
+        raise ValueError(
+            f"Expected 6 prompts, found {len(prompts)}."
+        )
+
+    return prompts
+
+
+def cleanup_cuda():
+    gc.collect()
+
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+        torch.cuda.synchronize()
+
+
+def trim_at_eos(token_ids, eos_token_id):
+    ids = token_ids.tolist()
+
+    if eos_token_id is None:
+        return ids
+
+    if isinstance(eos_token_id, int):
+        eos_ids = {eos_token_id}
+    else:
+        eos_ids = set(eos_token_id)
+
+    for index, token_id in enumerate(ids):
+        if token_id in eos_ids:
+            return ids[:index]
+
+    return ids
+
+
+def run_prompt(prompt):
+    cleanup_cuda()
+
+    torch.manual_seed(SEED)
+    torch.cuda.manual_seed_all(SEED)
+
+    overall_start = time.perf_counter()
+
+    tokenizer = None
+    model = None
+    inputs = None
+    input_ids = None
+    attention_mask = None
+    output = None
+    generated = None
+
+    try:
+        load_start = time.perf_counter()
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            MODEL_NAME,
+            trust_remote_code=True,
+        )
+
+        model = AutoModel.from_pretrained(
+            MODEL_NAME,
+            torch_dtype=torch.bfloat16,
+            trust_remote_code=True,
+        )
+
+        model = model.to("cuda").eval()
+
+        torch.cuda.synchronize()
+
+        load_time = time.perf_counter() - load_start
+
+        messages = [
+            {
+                "role": "user",
+                "content": prompt["prompt"],
+            }
+        ]
+
+        prompt_start = time.perf_counter()
+
+        inputs = tokenizer.apply_chat_template(
+            messages,
+            return_tensors="pt",
+            return_dict=True,
+            add_generation_prompt=True,
+        )
+
+        input_ids = inputs.input_ids.to("cuda")
+        attention_mask = inputs.attention_mask.to("cuda")
+
+        torch.cuda.synchronize()
+
+        prompt_eval_time = (
+            time.perf_counter() - prompt_start
+        )
+
+        prompt_tokens = input_ids.shape[1]
+
+        generation_start = time.perf_counter()
+
+        with torch.inference_mode():
+            output = model.diffusion_generate(
+                input_ids,
+                attention_mask=attention_mask,
+                max_new_tokens=MAX_NEW_TOKENS,
+                output_history=False,
+                return_dict_in_generate=True,
+                steps=STEPS,
+                temperature=TEMPERATURE,
+                top_p=TOP_P,
+                alg=ALG,
+                alg_temp=ALG_TEMP,
+            )
+
+        torch.cuda.synchronize()
+
+        generation_time = (
+            time.perf_counter() - generation_start
+        )
+
+        generated = output.sequences[0][
+            input_ids.shape[1]:
+        ]
+
+        meaningful_ids = trim_at_eos(
+            generated,
+            tokenizer.eos_token_id,
+        )
+
+        generated_tokens = len(meaningful_ids)
+
+        response = tokenizer.decode(
+            meaningful_ids,
+            skip_special_tokens=True,
+        )
+
+        total_time = (
+            time.perf_counter() - overall_start
+        )
+
+        if generation_time > 0:
+            generation_tokens_per_sec = (
+                generated_tokens / generation_time
+            )
+        else:
+            generation_tokens_per_sec = ""
+
+        if prompt_eval_time > 0:
+            prompt_tokens_per_sec = (
+                prompt_tokens / prompt_eval_time
+            )
+        else:
+            prompt_tokens_per_sec = ""
+
+        result = {
+            "timestamp": datetime.now().isoformat(),
+            "model": "Dream-Coder-v0-Instruct-7B",
+            "inference_method": (
+                "Transformers/native diffusion_generate"
+            ),
+            "prompt_id": prompt["id"],
+            "difficulty": prompt["difficulty"],
+            "task": prompt["task"],
+            "prompt": prompt["prompt"],
+            "response": response,
+            "status": "success",
+            "client_wall_time_sec": round(total_time, 6),
+            "total_duration_sec": round(total_time, 6),
+            "load_duration_sec": round(load_time, 6),
+            "prompt_eval_duration_sec": round(
+                prompt_eval_time, 6
+            ),
+            "generation_duration_sec": round(
+                generation_time, 6
+            ),
+            "prompt_tokens": prompt_tokens,
+            "generated_tokens": generated_tokens,
+            "prompt_tokens_per_sec": (
+                round(prompt_tokens_per_sec, 3)
+                if prompt_tokens_per_sec != ""
+                else ""
+            ),
+            "generation_tokens_per_sec": (
+                round(generation_tokens_per_sec, 3)
+                if generation_tokens_per_sec != ""
+                else ""
+            ),
+            "correctness": "",
+            "notes": (
+                "Native Dream diffusion generation; "
+                "steps=512, temperature=0.1, top_p=0.95, "
+                "alg=entropy, alg_temp=0.0."
+            ),
+        }
+
+    except Exception as exc:
+        total_time = (
+            time.perf_counter() - overall_start
+        )
+
+        result = {
+            "timestamp": datetime.now().isoformat(),
+            "model": "Dream-Coder-v0-Instruct-7B",
+            "inference_method": (
+                "Transformers/native diffusion_generate"
+            ),
+            "prompt_id": prompt["id"],
+            "difficulty": prompt["difficulty"],
+            "task": prompt["task"],
+            "prompt": prompt["prompt"],
+            "response": "",
+            "status": "error",
+            "client_wall_time_sec": round(total_time, 6),
+            "total_duration_sec": round(total_time, 6),
+            "load_duration_sec": "",
+            "prompt_eval_duration_sec": "",
+            "generation_duration_sec": "",
+            "prompt_tokens": "",
+            "generated_tokens": "",
+            "prompt_tokens_per_sec": "",
+            "generation_tokens_per_sec": "",
+            "correctness": "",
+            "notes": str(exc),
+        }
+
+    finally:
+        generated = None
+        output = None
+        attention_mask = None
+        input_ids = None
+        inputs = None
+        model = None
+        tokenizer = None
+
+        cleanup_cuda()
+
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Run only Q1.",
+    )
+
+    # HISTORICAL SOURCE DUMP ENDS DURING main().
+    # The complete original tail was not captured in the conversation.
